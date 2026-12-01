@@ -1,4 +1,4 @@
-package com.gabriel.spring_boot_project.infrastructure.exceptions;
+package com.gabrielcastro.usuario.infrastructure.exceptions;
 
 public class ResourceNotFoundException extends RuntimeException {
 
