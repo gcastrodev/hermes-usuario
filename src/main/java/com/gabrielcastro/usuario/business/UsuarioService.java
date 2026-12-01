@@ -4,6 +4,7 @@ import com.gabrielcastro.usuario.business.converter.UsuarioConverter;
 import com.gabrielcastro.usuario.business.dto.UsuarioDTO;
 import com.gabrielcastro.usuario.infrastructure.entity.Usuario;
 import com.gabrielcastro.usuario.infrastructure.exceptions.ConflictException;
+import com.gabrielcastro.usuario.infrastructure.exceptions.ResourceNotFoundException;
 import com.gabrielcastro.usuario.infrastructure.repository.UsuarioRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -39,4 +40,13 @@ public class UsuarioService {
 
     return usuarioRepository.existsByEmail(email);
   }
+
+  public Usuario buscaUsuarioPorEmail(String email) {
+    return usuarioRepository.findByEmail(email).orElseThrow(() -> new ResourceNotFoundException("Email não encontrado " + email));
+  }
+
+  public void deletaUsuarioPorEmail(String email) {
+    usuarioRepository.deleteByEmail(email);
+  }
+
 }
