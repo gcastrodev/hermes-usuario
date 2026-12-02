@@ -6,6 +6,7 @@ import com.gabrielcastro.usuario.infrastructure.entity.Usuario;
 import com.gabrielcastro.usuario.infrastructure.exceptions.ConflictException;
 import com.gabrielcastro.usuario.infrastructure.exceptions.ResourceNotFoundException;
 import com.gabrielcastro.usuario.infrastructure.repository.UsuarioRepository;
+import com.gabrielcastro.usuario.infrastructure.security.JwtUtil;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -17,6 +18,7 @@ public class UsuarioService {
   private final UsuarioRepository usuarioRepository;
   private final UsuarioConverter usuarioConverter;
   private final PasswordEncoder passwordEncoder;
+  private final JwtUtil jwtUtil;
 
   public UsuarioDTO salvaUsuario(UsuarioDTO usuarioDTO) {
     emailExistente(usuarioDTO.getEmail());
@@ -47,6 +49,24 @@ public class UsuarioService {
 
   public void deletaUsuarioPorEmail(String email) {
     usuarioRepository.deleteByEmail(email);
+  }
+
+  public UsuarioDTO atualizaDadosUsuario(String token, UsuarioDTO dto) {
+    // Aqui busca o email do usuario através do token (retira obrigatoriedade de passar email)
+    String email = jwtUtil.extraiEmailPeloToken(token.substring(7));
+
+    // Criptografia de senha
+    dto.setSenha(dto.getSenha() != null ? passwordEncoder.encode(dto.getSenha()) : null);
+
+    // Busca os dados do usuario no banco de dados
+    Usuario usuarioEntity = usuarioRepository.findByEmail(email).orElseThrow(
+        () -> new ResourceNotFoundException("Email não localizado"));
+
+    // Mesclou os dados que recebemos na requisição DTO com os dados do banco de dados
+    Usuario usuario = usuarioConverter.atualizaUsuario(dto, usuarioEntity);
+
+    // Salva os dados do usuarios convertido em seguida pega o retorno e converte para UsuarioDTO
+    return usuarioConverter.paraUsuarioDTO(usuarioRepository.save(usuario));
   }
 
 }
