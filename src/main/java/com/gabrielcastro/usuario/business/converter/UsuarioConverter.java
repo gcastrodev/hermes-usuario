@@ -8,12 +8,15 @@ import com.gabrielcastro.usuario.infrastructure.entity.Telefone;
 import com.gabrielcastro.usuario.infrastructure.entity.Usuario;
 import org.springframework.stereotype.Component;
 
+import java.util.Collections;
 import java.util.List;
 
 @Component
 public class UsuarioConverter {
 
   public Usuario paraUsuario(UsuarioDTO usuarioDTO) {
+    if (usuarioDTO == null) return null;
+
     return Usuario.builder()
         .nome(usuarioDTO.getNome())
         .email(usuarioDTO.getEmail())
@@ -24,6 +27,9 @@ public class UsuarioConverter {
   }
 
   public List<Endereco> paraListaEndereco(List<EnderecoDTO> enderecoDTO) {
+    if (enderecoDTO == null) {
+      return Collections.emptyList();
+    }
     return enderecoDTO.stream().map(this::paraEndereco).toList();
   }
 
@@ -38,7 +44,10 @@ public class UsuarioConverter {
         .build();
   }
 
-  public List<Telefone>  paraListaTelefones(List<TelefoneDTO> telefoneDTO) {
+  public List<Telefone> paraListaTelefones(List<TelefoneDTO> telefoneDTO) {
+    if (telefoneDTO == null) {
+      return Collections.emptyList();
+    }
     return telefoneDTO.stream().map(this::paraTelefone).toList();
   }
 
@@ -49,18 +58,23 @@ public class UsuarioConverter {
         .build();
   }
 
-  public UsuarioDTO paraUsuarioDTO(Usuario usuarioDTO) {
+  public UsuarioDTO paraUsuarioDTO(Usuario usuario) {
+    if (usuario == null) return null;
+
     return UsuarioDTO.builder()
-        .nome(usuarioDTO.getNome())
-        .email(usuarioDTO.getEmail())
-        .senha(usuarioDTO.getSenha())
-        .enderecos(paraListaEnderecoDTO(usuarioDTO.getEnderecos()))
-        .telefones(paraListaTelefonesDTO(usuarioDTO.getTelefones()))
+        .nome(usuario.getNome())
+        .email(usuario.getEmail())
+        .senha(usuario.getSenha())
+        .enderecos(paraListaEnderecoDTO(usuario.getEnderecos()))
+        .telefones(paraListaTelefonesDTO(usuario.getTelefones()))
         .build();
   }
 
-  public List<EnderecoDTO> paraListaEnderecoDTO(List<Endereco> enderecoDTO) {
-    return enderecoDTO.stream().map(this::paraEnderecoDTO).toList();
+  public List<EnderecoDTO> paraListaEnderecoDTO(List<Endereco> enderecos) {
+    if (enderecos == null) {
+      return Collections.emptyList();
+    }
+    return enderecos.stream().map(this::paraEnderecoDTO).toList();
   }
 
   public EnderecoDTO paraEnderecoDTO(Endereco endereco) {
@@ -75,8 +89,11 @@ public class UsuarioConverter {
         .build();
   }
 
-  public List<TelefoneDTO>  paraListaTelefonesDTO(List<Telefone> telefoneDTO) {
-    return telefoneDTO.stream().map(this::paraTelefoneDTO).toList();
+  public List<TelefoneDTO> paraListaTelefonesDTO(List<Telefone> telefones) {
+    if (telefones == null) {
+      return Collections.emptyList();
+    }
+    return telefones.stream().map(this::paraTelefoneDTO).toList();
   }
 
   public TelefoneDTO paraTelefoneDTO(Telefone telefone) {
@@ -105,7 +122,7 @@ public class UsuarioConverter {
         .numero(dto.getNumero() != null ? dto.getNumero() : entity.getNumero())
         .cidade(dto.getCidade() != null ? dto.getCidade() : entity.getCidade())
         .cep(dto.getCep() != null ? dto.getCep() : entity.getCep())
-        .complemento(dto.getComplemento()  != null ? dto.getComplemento() : entity.getComplemento())
+        .complemento(dto.getComplemento() != null ? dto.getComplemento() : entity.getComplemento())
         .estado(dto.getEstado() != null ? dto.getEstado() : entity.getEstado())
         .build();
   }
@@ -113,7 +130,7 @@ public class UsuarioConverter {
   public Telefone updateTelefone(TelefoneDTO dto, Telefone entity) {
     return Telefone.builder()
         .id(entity.getId())
-        .ddd(dto.getDdd()  != null ? dto.getDdd() : entity.getDdd())
+        .ddd(dto.getDdd() != null ? dto.getDdd() : entity.getDdd())
         .numero(dto.getNumero() != null ? dto.getNumero() : entity.getNumero())
         .build();
   }
